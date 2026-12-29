@@ -1,4 +1,4 @@
-"""Seeded, deterministic chaos for the fake charge server (phase 3).
+"""Seeded, deterministic chaos for the fake charge server.
 
 Fills the three hook points of server.NoChaos. Each request that reaches the
 server gets one MODE, decided by a pure function of (seed, key, n) where n is

@@ -114,7 +114,7 @@ def scripted_guarded(on_disk=False):
 
 def scripted_naive(on_disk=False):
     """The same script with no ledger and providers that take no key."""
-    clock, email, charge, ledger = _world(False, on_disk)
+    _clock, email, charge, _ledger = _world(False, on_disk)
     tools = {"send_email": email, "charge_card": charge}
     w1 = sim.NaiveWorker("w1", tools, faults={(2, "crash_after_provider")})
     w2 = sim.NaiveWorker("w2", tools)

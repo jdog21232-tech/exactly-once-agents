@@ -1,6 +1,6 @@
 """HTTP-level tests for POST /charge.
 
-Chaos stays a no-op in the product (phase 3 fills it). These tests plug a
+Chaos stays a no-op unless a Chaos object is plugged in. These tests plug a
 small scripted hook object into the same hook points to force the three
 network failure modes:
   (a) connection fails before work  -> test_mode_a_drop_before_...

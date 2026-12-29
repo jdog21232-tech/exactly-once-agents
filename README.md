@@ -177,10 +177,19 @@ server.py, client.py, chaos.py, demo.py, chaos_proof.py
 tests/            84 unittest tests
 docs/             the two infographics (dark and light)
 RESEARCH-agent-gap.md   what the frameworks and MCP do today, with sources and dates
+scripts/scan_public_repo.py
+                  fails if the tree contains local paths, private hosts, secrets, or similar
 ```
+
+Run the public-tree scan with `python3 scripts/scan_public_repo.py`.
 
 On a slow, fsync-bound drive the checkout demo's exact-sequence checks skip with a message (their
 invariants still run). The agent tests don't depend on timing.
 
-Built by Jonny at JustGreen Technology, with Claude as a coding partner and a second AI reviewing
-each checkpoint.
+## Authorship
+
+The code in this repository was written with AI. Claude (Anthropic) was the coding partner that wrote the implementation. The first commit records that with the trailer `Co-Authored-By: Claude Opus 5.5`.
+
+Built by Jonny at JustGreen Technology.
+
+Reviewed by Grok, December 28, 2026.

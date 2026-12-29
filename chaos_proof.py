@@ -1,4 +1,4 @@
-"""Phase 3 proof: seeded chaos schedules + retrying client, printed so two
+"""Chaos proof: seeded chaos schedules + retrying client, printed so two
 runs can be diffed.
 
   python3 chaos_proof.py > run1.txt ; python3 chaos_proof.py > run2.txt

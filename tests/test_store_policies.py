@@ -1,4 +1,4 @@
-"""Review checkpoint 2 answers Q1-Q4, each with a test."""
+"""Store policies: synchronous mode, lease release, sweep, and lazy expiry."""
 
 import os
 import sqlite3
@@ -26,7 +26,7 @@ def sync_level(store):
         conn.close()
 
 
-class Q1SynchronousTest(unittest.TestCase):
+class SynchronousModeTest(unittest.TestCase):
     def test_full_is_default(self):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("EOC_SQLITE_SYNC", None)
@@ -44,7 +44,7 @@ class Q1SynchronousTest(unittest.TestCase):
             Store(temp_db("q1x"), synchronous="OFF")
 
 
-class Q2ReleaseTest(unittest.TestCase):
+class LeaseReleaseTest(unittest.TestCase):
     def test_store_release_is_fence_checked(self):
         clock = FakeClock()
         s = Store(temp_db("q2"), lease_seconds=5, clock=clock)
@@ -80,7 +80,7 @@ class Q2ReleaseTest(unittest.TestCase):
     # tests.test_server.FailureModeTest.test_mode_b_fail_midway_lease_takeover_charges_once
 
 
-class Q3SweepTest(unittest.TestCase):
+class SweepPolicyTest(unittest.TestCase):
     def setUp(self):
         self.clock = FakeClock()
 
@@ -99,7 +99,7 @@ class Q3SweepTest(unittest.TestCase):
         self.assertIsNone(s.get_key("k"))
 
 
-class Q4LazyExpiryTest(unittest.TestCase):
+class LazyExpiryTest(unittest.TestCase):
     def setUp(self):
         self.clock = FakeClock()
         self.s = Store(temp_db("q4"), lease_seconds=5, clock=self.clock)

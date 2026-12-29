@@ -1,0 +1,22 @@
+name: Public tree scan
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan for private paths, hosts, secrets, and internal notes
+        run: python3 scripts/scan_public_repo.py
+      - name: Run unit tests
+        run: python3 -m unittest -v
+      - name: Run agent demo
+        run: python3 agent_demo.py --quiet
+      - name: Run checkout demo
+        run: python3 demo.py

@@ -1,4 +1,4 @@
-"""Phase 3: seeded chaos, retrying client, and the two together."""
+"""Seeded chaos, retrying client, and the two together."""
 
 import socket
 import threading

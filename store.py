@@ -96,7 +96,7 @@ class Outcome(object):
 class Store(object):
     def __init__(self, path, lease_seconds=DEFAULT_LEASE_SECONDS, clock=time.time,
                  synchronous=None):
-        # CP2 Q1: FULL is the default. NORMAL is an opt-in test/demo knob for
+        # FULL is the default. NORMAL is an opt-in test/demo knob for
         # slow drives (env EOC_SQLITE_SYNC=NORMAL): under WAL a commit still
         # survives a process crash, but an OS crash / power cut could lose
         # the last commits.
@@ -156,7 +156,7 @@ class Store(object):
             expired = None
             if (row is not None and row["status"] == "complete"
                     and row["created_at"] < now - KEY_TTL_SECONDS):
-                # CP2 Q4 lazy expiry: a completed record past the 24 h window
+                # Lazy expiry: a completed record past the 24 h window
                 # is gone for good; this request is a NEW operation (fresh
                 # rowid via AUTOINCREMENT, old charge untouched).
                 conn.execute("DELETE FROM keys WHERE id = ?", (row["id"],))
@@ -200,7 +200,7 @@ class Store(object):
 
     # -- recovery point: handled failure before Phase 2 ----------------------
     def release(self, rowid, fence):
-        """CP2 Q2: release the lease NOW after a HANDLED failure where nothing
+        """Release the lease NOW after a HANDLED failure where nothing
         durable happened after Phase 1 (the recovery point is "Phase 1 done,
         no side effects"), so the next retry takes over at once instead of
         waiting for expiry. Fence-checked: a worker that already lost its
@@ -303,7 +303,7 @@ class Store(object):
     def sweep(self, max_age=KEY_TTL_SECONDS):
         """Delete key records older than max_age (policy: 24 h window).
 
-        CP2 Q3: a row whose lease is still live is never swept, whatever its
+        A row whose lease is still live is never swept, whatever its
         age; an in_progress row older than 24 h with an expired lease is
         abandoned and is swept.
 
