@@ -47,7 +47,7 @@ Not a new idea and not a library. A small, readable, deterministic **proof** tha
 - (c) the model re-planning the same step (new tool-call id, same stable key → replay; changed arguments → mismatch error, not a silent second email),
 - (d) two workers racing on the same step (one wins the lease, the other gets the stored result; a stale worker is fenced out),
 
-ending at exactly 1 email and 1 charge, with the scope stated plainly (one SQLite database, fake providers that honour keys). It reuses the tested 2017-style store from `exactly-once-checkout`. The post should point readers at the open MCP issue and, fairly, at call4agents as a library option.
+ending at exactly 1 email and 1 charge, with the scope stated plainly (one SQLite database, fake providers that honour keys). It reuses the tested 2017-style store from `exactly-once-checkout`. Readers looking for a library can use call4agents. The open MCP issue is the standards gap.
 
 ## Not verified / left out
 

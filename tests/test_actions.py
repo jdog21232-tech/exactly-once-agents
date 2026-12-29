@@ -161,7 +161,7 @@ class ReplanTests(unittest.TestCase):
 
 
 class ProviderRefusalTests(unittest.TestCase):
-    """Decision: a DEFINITE provider refusal (it answered,
+    """A DEFINITE provider refusal (it answered,
     e.g. 402 card_declined) is stored with its code and replayed, like
     Stripe's stored 4xx. Ambiguous failures (no reply) are never stored."""
 

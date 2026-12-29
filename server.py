@@ -41,7 +41,7 @@ class SimulatedCrash(Exception):
 
 
 class NoChaos(object):
-    """Chaos hook points. Phase 2: all no-ops. Phase 3 (chaos.py) fills them.
+    """Chaos hook points. Default is all no-ops. chaos.Chaos fills them.
 
     before_processing -> failure mode (a): return DROP to close before work.
     midway            -> failure mode (b): raise to fail after Phase 1.
@@ -201,7 +201,7 @@ class ChargeHandler(BaseHTTPRequestHandler):
         #    "Phase 1 done, no side effects":
         #    - SimulatedCrash (chaos fail_midway): no release; expiry decides.
         #    - any other HANDLED exception: release the lease now (fence-
-        #      checked) so the next retry takes over at once (CP2 Q2).
+        #      checked) so the next retry takes over at once.
         try:
             chaos.midway(key, self.headers)
             self.server.work(key, body)

@@ -1,4 +1,4 @@
-"""Review checkpoint 2 answers Q1-Q4, each with a test."""
+"""Store policies: synchronous mode, lease release, sweep, and lazy expiry."""
 
 import os
 import sqlite3
@@ -26,28 +26,28 @@ def sync_level(store):
         conn.close()
 
 
-class Q1SynchronousTest(unittest.TestCase):
+class SynchronousModeTest(unittest.TestCase):
     def test_full_is_default(self):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("EOC_SQLITE_SYNC", None)
-            s = Store(temp_db("q1"))
+            s = Store(temp_db("sync"))
         self.assertEqual(s.synchronous, "FULL")
         self.assertEqual(sync_level(s), 2)  # 2 == FULL
 
     def test_normal_is_opt_in_by_env(self):
         with mock.patch.dict(os.environ, {"EOC_SQLITE_SYNC": "normal"}):
-            s = Store(temp_db("q1n"))
+            s = Store(temp_db("syncn"))
         self.assertEqual((s.synchronous, sync_level(s)), ("NORMAL", 1))
 
     def test_unknown_mode_rejected(self):
         with self.assertRaises(ValueError):
-            Store(temp_db("q1x"), synchronous="OFF")
+            Store(temp_db("syncx"), synchronous="OFF")
 
 
-class Q2ReleaseTest(unittest.TestCase):
+class LeaseReleaseTest(unittest.TestCase):
     def test_store_release_is_fence_checked(self):
         clock = FakeClock()
-        s = Store(temp_db("q2"), lease_seconds=5, clock=clock)
+        s = Store(temp_db("rel"), lease_seconds=5, clock=clock)
         a = s.begin("k", H)
         clock.advance(6)
         b = s.begin("k", H)                     # takeover, fence 2
@@ -65,7 +65,7 @@ class Q2ReleaseTest(unittest.TestCase):
                     self.fails -= 1
                     raise RuntimeError("card network said: try again")
 
-        srv = Flaky(temp_db("q2h"), port=0, lease_seconds=60, clock=FakeClock())
+        srv = Flaky(temp_db("relh"), port=0, lease_seconds=60, clock=FakeClock())
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
@@ -80,29 +80,29 @@ class Q2ReleaseTest(unittest.TestCase):
     # tests.test_server.FailureModeTest.test_mode_b_fail_midway_lease_takeover_charges_once
 
 
-class Q3SweepTest(unittest.TestCase):
+class SweepPolicyTest(unittest.TestCase):
     def setUp(self):
         self.clock = FakeClock()
 
     def test_sweep_skips_live_lease_whatever_its_age(self):
-        s = Store(temp_db("q3"), lease_seconds=KEY_TTL_SECONDS * 2, clock=self.clock)
+        s = Store(temp_db("sweep"), lease_seconds=KEY_TTL_SECONDS * 2, clock=self.clock)
         s.begin("k", H)
         self.clock.advance(KEY_TTL_SECONDS + 1)
         self.assertEqual(s.sweep(), 0)
         self.assertIsNotNone(s.get_key("k"))
 
     def test_sweep_removes_abandoned_in_progress(self):
-        s = Store(temp_db("q3a"), lease_seconds=5, clock=self.clock)
+        s = Store(temp_db("sweepa"), lease_seconds=5, clock=self.clock)
         s.begin("k", H)
         self.clock.advance(KEY_TTL_SECONDS + 1)
         self.assertEqual(s.sweep(), 1)
         self.assertIsNone(s.get_key("k"))
 
 
-class Q4LazyExpiryTest(unittest.TestCase):
+class LazyExpiryTest(unittest.TestCase):
     def setUp(self):
         self.clock = FakeClock()
-        self.s = Store(temp_db("q4"), lease_seconds=5, clock=self.clock)
+        self.s = Store(temp_db("ttl"), lease_seconds=5, clock=self.clock)
         first = self.s.begin("k", H)
         self.s.finish(first.rowid, first.fence, "k", 1000, "cus_demo", build)
         self.first = first

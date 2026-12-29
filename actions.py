@@ -6,9 +6,9 @@ The agent-side layer. Every side-effecting tool call is an ACTION with:
                       is NOT part of it: when the model re-plans the same step
                       it makes a new call with a new id, but the same key.
   * an args hash      stored next to the key. Same key + different args is an
-                      ArgsMismatch error and causes no effect (review decision:
-                      args are deliberately not in the key, or a changed call
-                      would silently become a new action).
+                      ArgsMismatch error and causes no effect. Args are
+                      deliberately not in the key, or a changed call would
+                      silently become a new action.
   * a lease + fence   claiming the key takes a lease with a fencing token. A
                       worker that crashes keeps the lease until it expires; the
                       next worker takes over with fence + 1. A stale worker

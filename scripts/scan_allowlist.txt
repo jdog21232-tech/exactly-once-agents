@@ -1,0 +1,5 @@
+# Narrow allowlist for intentional public content.
+# Format: relative_path<TAB>pattern_kind
+# A hit is ignored only when both the path and the kind match.
+
+sim.py	email
