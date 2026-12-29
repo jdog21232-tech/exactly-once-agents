@@ -30,6 +30,10 @@ PATTERNS = (
      re.compile("/" + "Users" + r"/[A-Za-z0-9._-]+")),
     ("local_home_path",
      re.compile("/" + "home" + r"/[A-Za-z0-9._-]+")),
+    ("local_home_path",
+     re.compile("/" + "root" + r"/")),
+    ("local_home_path",
+     re.compile(r"(^|[\s\"'`=(])" + "~" + r"/")),
     ("local_volume_path",
      re.compile("/" + "Volumes" + r"/")),
     ("windows_user_path",
@@ -47,19 +51,23 @@ PATTERNS = (
      re.compile("mac" + "mini" + r"|mac" + "mini" + "HQ", re.I)),
     ("email",
      re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
+    ("phone",
+     re.compile(r"\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b")),
     ("private_key",
      re.compile("-----BEGIN [A-Z ]*" + "PRIVATE" + " KEY-----")),
     ("aws_access_key",
      re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("github_token",
-     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b")),
+     re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github" + r"_pat_[A-Za-z0-9_]{20,})\b")),
     ("slack_token",
      re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
     ("stripe_secret",
      re.compile(r"\bsk_(?:live|test)_[A-Za-z0-9]{10,}\b")),
+    ("model_api_key",
+     re.compile(r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b")),
     ("generic_secret_assign",
      re.compile(r"(?i)\b(?:api[_-]?key|secret[_-]?key|access[_-]?token|"
-                r"auth[_-]?token|password|passwd)\b\s*[:=]\s*['\"][^'\"]{8,}")),
+                r"auth[_-]?token|password|passwd)\b\s*[:=]\s*['\"]?[^'\"\s]{8,}")),
     ("chat_transcript",
      re.compile(r"(?i)\b(?:chat[ ]log|chat[ ]transcript|conversation[ ]dump|"
                 r"full[ ]transcript)\b")),
@@ -94,6 +102,15 @@ def iter_files():
             yield os.path.join(dirpath, name)
 
 
+def _allowed(rel, kind, value, allowed):
+    if (rel, kind) not in allowed:
+        return False
+    # Email allowlisting is limited to the public example.com demo addresses.
+    if kind == "email":
+        return value.lower().endswith("@example.com")
+    return True
+
+
 def scan_text(path, text, allowed, hits):
     rel = relpath(path)
     for lineno, line in enumerate(text.splitlines(), 1):
@@ -101,7 +118,7 @@ def scan_text(path, text, allowed, hits):
             match = rx.search(line)
             if not match:
                 continue
-            if (rel, kind) in allowed:
+            if _allowed(rel, kind, match.group(0), allowed):
                 continue
             hits.append((rel, lineno, kind))
 
@@ -118,7 +135,7 @@ def scan_binary_strings(path, data, allowed, hits):
             found = rx.search(text)
             if not found:
                 continue
-            if (rel, kind) in allowed:
+            if _allowed(rel, kind, found.group(0), allowed):
                 continue
             hits.append((rel, 0, kind))
 
@@ -129,8 +146,6 @@ def main():
     for path in iter_files():
         ext = os.path.splitext(path)[1].lower()
         rel = relpath(path)
-        if rel == "scripts/scan_allowlist.txt":
-            continue
         try:
             with open(path, "rb") as fh:
                 data = fh.read()
