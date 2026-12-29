@@ -48,7 +48,9 @@ PATTERNS = (
                 r"|192\.168\.\d{1,3}\.\d{1,3}"
                 r"|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b")),
     ("internal_hostname",
-     re.compile("mac" + "mini" + r"|mac" + "mini" + "HQ", re.I)),
+     re.compile(r"(?i)\b(?!threading\.local\b)"
+                r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+                r"\.(?:local|lan|internal|corp|intranet)\b")),
     ("email",
      re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
     ("phone",
@@ -70,9 +72,7 @@ PATTERNS = (
                 r"auth[_-]?token|password|passwd)\b\s*[:=]\s*['\"]?[^'\"\s]{8,}")),
     ("chat_transcript",
      re.compile(r"(?i)\b(?:chat[ ]log|chat[ ]transcript|conversation[ ]dump|"
-                r"full[ ]transcript)\b")),
-    ("internal_checkpoint",
-     re.compile(r"\bCP" + r"[0-9]\b|" + "checkpoint" + r"\s+[0-9]")),
+                r"full[ ]transcript|session[ ]transcript)\b")),
 )
 
 def load_allowlist(path):

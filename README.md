@@ -188,7 +188,7 @@ invariants still run). The agent tests don't depend on timing.
 
 ## Authorship
 
-The code in this repository was written with AI. Claude (Anthropic) was the coding partner that wrote the implementation. The first commit records that with the trailer `Co-Authored-By: Claude Opus 5.5`.
+The code in this repository was written with AI. Claude (Anthropic) was the coding partner that wrote the implementation. The first commit records that with the trailer `Co-Authored-By: Claude Opus 5.5`. A second AI reviewed each checkpoint.
 
 Built by Jonny at JustGreen Technology.
 
